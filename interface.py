@@ -1,11 +1,11 @@
 from tkinter import *
+from tkinter import messagebox
 from tkinter.filedialog import askopenfile, askopenfilename
 from PIL import Image, ImageTk, ImageOps, ImageSequence
 from customtkinter import *
 from algorithmes import Algorithmes
 import os
 import winsound
-import time
 
 class Jeu:
     def __init__(self):
@@ -24,7 +24,7 @@ class Jeu:
 
         
         self.__root.configure(bg="#080D20")
-        self.__root.title("ATAXX")
+        self.__root.title("Menu de Configuration")
         self.__root.resizable(False, False)
         self.__root.geometry("560x900") #560x640
 
@@ -150,7 +150,7 @@ class Jeu:
 
         # label pour dire à qui c'est le tour
         self.__turn_label_text = StringVar(value="Tour du joueur 1")
-        self.__turn_label = Label(self.__root, textvariable=self.__turn_label_text, bg="#080D20", fg="white", font=("Times New Roman", 15, "bold"))
+        self.__turn_label = Label(self.__root, textvariable=self.__turn_label_text, bg="#080D20", fg="aqua", font=("Times New Roman", 18, "bold"))
         self.__root.mainloop()
 
     def update_score_label(self):
@@ -226,8 +226,11 @@ class Jeu:
             self.__root.after(150, self.play, listes_frames, label, i + 1)
         else:
             label.destroy()  # Supprime le GIF une fois que c'est fini
+            self.__score_frame.pack(pady=(20, 20))
+            self.__current_blue_score_label.pack(side="left")
+            self.__current_orange_score_label.pack(side="right")
             self.__canvas.pack(pady=(20, 20))  # Affiche le canvas UNIQUEMENT maintenant
-            self.__turn_label.pack(pady=(0, 20))  # Affiche le label du tour UNIQUEMENT maintenant
+            self.__turn_label.pack(pady=(10, 20))  # Affiche le label du tour UNIQUEMENT maintenant
 
     def play_selection(self, listes_frames, label, i=0): # fonction différentes pour les gifs de sélection
         if self.__pawn_label_gif is not label:
@@ -261,16 +264,27 @@ class Jeu:
             self.__turn_label.configure(fg="#FF5100")
             self.__turn_label_text.set("Tour du joueur 2")
 
+    def demander_rejouer(self):
+        self.show_winner()
+        # Affiche la popup et attend la réponse de l'utilisateur
+        reponse = messagebox.askyesno("Fin de partie", "Voulez-vous rejouer ?")
+        
+        if reponse:  # Le joueur a cliqué sur "Oui"
+            self.__root.destroy()
+            print("Relancement de la partie...")
+            self.__init__()
+            # Mettez ici la fonction qui réinitialise votre jeu (ex: lancer_jeu())
+        else: # Le joueur a cliqué sur "Non"
+            self.__root.destroy()
+
     def create_game(self):
         self.__frame1.pack_forget()
+        self.__root.title("Ataxx - Partie en cours")
         # Adapter la taille des cases à la dimension du plateau.
         self.__taille_case = max(1, min(60, 600 // self.__board.get_taille()))
         # créer les labels de score :
-        self.__current_blue_score_label = Label(self.__score_frame, textvariable=self.__current_blue_score, width=30, bg="#080D20", fg="aqua", font=("Arial", 14, "bold"))
-        self.__current_orange_score_label = Label(self.__score_frame, textvariable=self.__current_orange_score, width=30, bg="#080D20", fg="#FF5100", font=("Arial", 14, "bold"))
-        self.__score_frame.pack()
-        self.__current_blue_score_label.pack(side="left")
-        self.__current_orange_score_label.pack(side="right")
+        self.__current_blue_score_label = Label(self.__score_frame, textvariable=self.__current_blue_score, width=30, bg="#080D20", fg="aqua", font=("Arial", 16, "bold"))
+        self.__current_orange_score_label = Label(self.__score_frame, textvariable=self.__current_orange_score, width=30, bg="#080D20", fg="#FF5100", font=("Arial", 16, "bold"))
 
         self.update_score_label()
         self.__canvas.bind("<Button-1>", self.deplacement)
@@ -282,6 +296,20 @@ class Jeu:
         self.__root.geometry('1080x720')
 
         self.update_canvas()
+
+    def show_winner(self):
+        gagnant = "1" if self.__board.get_vainqueur() == 1 else "2"
+        gagnant = "ia" if self.__board.get_vainqueur() == -1 and self.__game_mode.get() == "IA" else gagnant
+        gagnant = "égalité" if self.__board.get_vainqueur() == 0 else gagnant
+
+        if gagnant == "égalité":
+            messagebox.showinfo("Fin de partie", "La partie est terminée par égalité !")
+            return
+        
+        if gagnant is not "ia":
+            messagebox.showinfo("Fin de partie", f"Le joueur {gagnant} a gagné !")
+        else:
+            messagebox.showinfo("Fin de partie", f"L'IA a gagné !")
 
     def update_canvas(self):
         self.__canvas.delete("all")
@@ -334,11 +362,10 @@ class Jeu:
             if self.__pawn_label_gif:
                 self.__pawn_label_gif.destroy()
                 self.__pawn_label_gif = None
-                
+
             self.update_canvas()
             self.play_sound(path="Sounds/victory_sound.wav", asynch=True)
-            self.__root.after(7500, self.__root.destroy)
-            return
+            self.__root.after(7500, self.demander_rejouer)
         
         self.update_canvas()
 
@@ -374,9 +401,7 @@ class Jeu:
                                         
                         self.update_canvas()
                         self.play_sound(path="Sounds/victory_sound.wav", asynch=True)
-                        self.__root.after(7500, self.__root.destroy)
-                        return
-                        # faut faire partie est finie avec les coups de l'ia aussi
+                        self.__root.after(7500, self.demander_rejouer)
 
                     if self.__game_mode.get() == 'IA':
                         self.__root.after(500, self.deplacement_ordi)
