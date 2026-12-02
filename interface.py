@@ -147,6 +147,10 @@ class Jeu:
         self.__pion_deja_clique = False
         self.__coords_pion_clique = ()
         self.__ovals_deplacement = []
+
+        # label pour dire à qui c'est le tour
+        self.__turn_label_text = StringVar(value="Tour du joueur 1")
+        self.__turn_label = Label(self.__root, textvariable=self.__turn_label_text, bg="#080D20", fg="white", font=("Times New Roman", 15, "bold"))
         self.__root.mainloop()
 
     def update_score_label(self):
@@ -223,6 +227,7 @@ class Jeu:
         else:
             label.destroy()  # Supprime le GIF une fois que c'est fini
             self.__canvas.pack(pady=(20, 20))  # Affiche le canvas UNIQUEMENT maintenant
+            self.__turn_label.pack(pady=(0, 20))  # Affiche le label du tour UNIQUEMENT maintenant
 
     def play_selection(self, listes_frames, label, i=0): # fonction différentes pour les gifs de sélection
         if self.__pawn_label_gif is not label:
@@ -247,6 +252,14 @@ class Jeu:
             for f in ImageSequence.Iterator(Image.open(path))
         ]
         self.play_selection(self.__frames_selection, label, i)
+
+    def update_turn(self):
+        if self.__board.get_joueur_actuel() == 1:
+            self.__turn_label.configure(fg="aqua")
+            self.__turn_label_text.set("Tour du joueur 1")
+        else:
+            self.__turn_label.configure(fg="#FF5100")
+            self.__turn_label_text.set("Tour du joueur 2")
 
     def create_game(self):
         self.__frame1.pack_forget()
@@ -314,9 +327,14 @@ class Jeu:
         self.play_sound(path="Sounds/moving_pawn.wav", asynch=True)
 
         self.__board.changer_tour()
+        self.update_turn()
         self.update_score_label()
         if self.__board.partie_est_finie():
             print(self.__board.get_vainqueur())
+            if self.__pawn_label_gif:
+                self.__pawn_label_gif.destroy()
+                self.__pawn_label_gif = None
+                
             self.update_canvas()
             self.play_sound(path="Sounds/victory_sound.wav", asynch=True)
             self.__root.after(7500, self.__root.destroy)
@@ -346,12 +364,17 @@ class Jeu:
                     self.__board.deplacer_pion(coords_pion_a_deplacer[0], coords_pion_a_deplacer[1], y_pawn_click, x_pawn_click)
                     self.play_sound(path="Sounds/moving_pawn.wav", asynch=True)
                     self.__board.changer_tour()
+                    self.update_turn()
                     self.update_score_label()
                     if self.__board.partie_est_finie():
+                        print(self.__board.get_vainqueur())
+                        if self.__pawn_label_gif:
+                            self.__pawn_label_gif.destroy()
+                            self.__pawn_label_gif = None
+                                        
+                        self.update_canvas()
                         self.play_sound(path="Sounds/victory_sound.wav", asynch=True)
                         self.__root.after(7500, self.__root.destroy)
-                        print(self.__board.get_vainqueur())
-                        self.__root.destroy()
                         return
                         # faut faire partie est finie avec les coups de l'ia aussi
 
