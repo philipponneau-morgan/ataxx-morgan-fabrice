@@ -1,0 +1,16 @@
+{
+    "testSauvegarde1": {
+        "date": "2026-12-04 23:56:16.209939",
+        "name": "testSauvegarde1",
+        "player_turn": 1,
+        "game_mode": "IA",
+        "board": "2000000\n0000000\n0000000\n0002000\n0022200\n0221100\n0021100\n"
+    },
+    "test_sauvegarde2": {
+        "date": "2026-12-06 18:22:15.641787",
+        "name": "test_sauvegarde2",
+        "player_turn": 1,
+        "game_mode": "IA",
+        "board": "0000001\n0000000\n0200000\n0000000\n0000000\n0010000\n1111000\n"
+    }
+}
