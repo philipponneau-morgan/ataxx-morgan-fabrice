@@ -1,11 +1,10 @@
-
 {
   "name": "Ataxx Tkinter",
   "image": "mcr.microsoft.com/devcontainers/python:3",
   "features": {
     "ghcr.io/devcontainers/features/desktop-lite:1": {}
   },
-  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y python3-tk",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y python3-tk pulseaudio-utils alsa-utils && pip install customtkinter pillow",
   "forwardPorts": [6080],
   "portsAttributes": {
     "6080": {

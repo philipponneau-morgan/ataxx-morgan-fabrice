@@ -1,14 +1,18 @@
 import os  # Permet d'extraire uniquement le nom du fichier choisi sans son chemin complet
 from tkinter import Button, Canvas, Frame, Label, Radiobutton, StringVar, Tk, messagebox, simpledialog  # Widgets et fenêtres de dialogue Tkinter
 from tkinter.filedialog import askopenfilename  # Boîte de dialogue pour sélectionner un fichier .txt
-import winsound  # Module Windows permettant de jouer les sons WAV
-
 from customtkinter import CTkButton  # Boutons stylisés avec bords arrondis de CustomTkinter
 from PIL import Image, ImageOps, ImageSequence, ImageTk  # Chargement, redimensionnement et animation des images et GIFs
 
 from algorithme import Algorithmes  # Importation de la classe gérant toute la logique du jeu
 
+import sys
 
+if sys.platform == "win32":
+    import winsound # Module Windows permettant de jouer les sons WAV
+else:
+    import subprocess
+    import shutil
 class Jeu:
     def __init__(self):
         """Initialise la fenêtre principale, les variables et l'interface du menu."""
@@ -293,9 +297,21 @@ class Jeu:
             self.__board = Algorithmes(fichier_config=path) # Charge la grille et le joueur initial depuis le fichier
 
     def play_sound(self, path, asynch=True):
-        """Joue un son au format WAV."""
-        type = winsound.SND_FILENAME | (winsound.SND_ASYNC if asynch else 0)
-        winsound.PlaySound(path, type)
+        if sys.platform == "win32":
+            type_son = winsound.SND_FILENAME | (
+                winsound.SND_ASYNC if asynch else 0
+            )
+            winsound.PlaySound(path, type_son)
+
+        else:
+            lecteur = shutil.which("paplay") or shutil.which("aplay")
+
+            if lecteur:
+                subprocess.Popen(
+                    [lecteur, path],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL
+                )
 
     def start_game(self):
         """Lance la partie uniquement si un mode de jeu a été sélectionné."""
